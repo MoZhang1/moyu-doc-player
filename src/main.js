@@ -211,6 +211,10 @@ function setVideoSource(src) {
   video.load();
 }
 
+function syncVideoPlaceholder() {
+  videoEmpty.hidden = Boolean(video.currentSrc || video.src);
+}
+
 function toggleDocMode(force) {
   const next = typeof force === "boolean" ? force : shell.dataset.docMode !== "true";
   shell.dataset.docMode = String(next);
@@ -246,6 +250,12 @@ fileInput.addEventListener("change", () => {
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = URL.createObjectURL(file);
   setVideoSource(objectUrl);
+});
+
+video.addEventListener("loadedmetadata", syncVideoPlaceholder);
+video.addEventListener("play", syncVideoPlaceholder);
+video.addEventListener("emptied", () => {
+  videoEmpty.hidden = false;
 });
 
 opacityRange.addEventListener("input", syncOpacity);
